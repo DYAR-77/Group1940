@@ -6,40 +6,42 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' https://cdn.discordapp.com data:; connect-src https:; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="theme-color" content="#0b0716">
-  <title>مركز التحميل</title>
+  <meta name="theme-color" content="#07080b">
+  <title>Group.#1940</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <canvas id="bg" aria-hidden="true"></canvas>
   <canvas id="fx" aria-hidden="true"></canvas>
-  <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="vignette" aria-hidden="true"></div>
+  <div class="scan" aria-hidden="true"></div>
 
   <main class="wrap">
     <header class="top">
-      <div class="brand"><span class="logo-dot"></span><span id="brand">YOUR SERVER</span></div>
-      <button id="btn-logout" class="ghost small hidden" type="button">تسجيل الخروج</button>
+      <div class="brand" dir="ltr"><span class="dot"></span><span id="brand">Group.#1940</span></div>
+      <button id="btn-logout" class="ghost small hidden" type="button">خروج</button>
     </header>
 
-    <section id="view-loading" class="card glass center">
-      <div class="spinner" aria-label="جاري التحميل"></div>
+    <section id="view-loading" class="card center">
+      <div class="boot" dir="ltr">&gt; connecting<span class="cur">_</span></div>
     </section>
 
-    <section id="view-login" class="card glass hidden">
-      <div class="badge">🔒 تحميل محمي</div>
-      <h1 id="title" class="grad">مركز التحميل</h1>
+    <section id="view-login" class="card hidden">
+      <div class="eye" aria-hidden="true"><img src="1000038411.webp" alt="" width="300" height="300"></div>
+      <div class="tag" dir="ltr">&gt; access.denied<span class="cur">_</span></div>
+      <h1 id="title" class="glitch" data-t="">مركز التحميل</h1>
       <p id="subtitle" class="sub"></p>
       <button id="btn-login" class="cta" type="button"><span>تسجيل الدخول عبر ديسكورد</span></button>
-      <ul class="chips">
-        <li>تحقق فوري</li>
+      <ul class="lines">
+        <li>تحقق فوري من دعواتك</li>
         <li>رابط تنزيل لمرة واحدة</li>
         <li>لا نطلب كلمة مرورك</li>
       </ul>
     </section>
 
-    <section id="view-app" class="card glass hidden">
+    <section id="view-app" class="card hidden">
       <div class="profile">
-        <img id="avatar" alt="" width="64" height="64" referrerpolicy="no-referrer">
+        <img id="avatar" alt="" width="56" height="56" referrerpolicy="no-referrer">
         <div>
           <div id="uname" class="uname"></div>
           <div class="muted">متصل عبر ديسكورد</div>
@@ -48,14 +50,8 @@
 
       <div class="ring-wrap">
         <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
-          <defs>
-            <linearGradient id="rg" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stop-color="#a78bfa"/>
-              <stop offset="1" stop-color="#22d3ee"/>
-            </linearGradient>
-          </defs>
           <circle class="ring-bg" cx="60" cy="60" r="52"/>
-          <circle id="ring-fg" class="ring-fg" cx="60" cy="60" r="52" stroke="url(#rg)"/>
+          <circle id="ring-fg" class="ring-fg" cx="60" cy="60" r="52"/>
         </svg>
         <div class="ring-text">
           <div id="count" class="count">0</div>
@@ -77,11 +73,11 @@
       <button id="btn-refresh" class="ghost" type="button">تحديث الحالة</button>
     </section>
 
-    <footer class="foot">جميع عمليات التحقق تتم على الخادم · لا يتم تخزين أي بيانات حساسة</footer>
+    <footer class="foot">التحقق يتم على الخادم، ولا يتم تخزين بيانات حساسة</footer>
   </main>
 
   <div id="toast" class="toast hidden" role="alert"></div>
   <script src="config.js"></script>
   <script src="app.js"></script>
 </body>
-</html>
+                            </html>
