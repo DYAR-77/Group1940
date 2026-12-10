@@ -1,7 +1,7 @@
 // ===== الإعداد الوحيد المطلوب تعديله في الموقع =====
 // ضع هنا نفس قيمة API_PUBLIC_URL الموجودة في ملف .env للبوت (بدون / في النهاية)
 window.SITE_CONFIG = {
-  API_URL: "https://api.example.com",
+  API_URL: "https://group1940.freesrv.com",
   BRAND: "YOUR SERVER",
   TITLE: "مركز التحميل",
   SUBTITLE: "سجّل الدخول بحسابك على ديسكورد ليتم التحقق من دعواتك الحقيقية تلقائيا.",
