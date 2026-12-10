@@ -1,7 +1,6 @@
 (function () {
   'use strict';
 
-  // حماية من التضمين داخل إطار (clickjacking)
   if (window.top !== window.self) {
     document.documentElement.style.display = 'none';
     return;
@@ -48,7 +47,6 @@
     });
   }
 
-  // ---------- عرض البيانات ----------
   var RING_C = 326.73;
   function countUp(el, to) {
     var from = Number(el.textContent) || 0;
@@ -107,13 +105,12 @@
     }).catch(function () { toast('تعذر الاتصال بالخادم، حاول لاحقا.'); show('login'); });
   }
 
-  // ---------- الاحتفال ----------
   function confetti() {
     var c = $('fx'), ctx = c.getContext('2d');
     c.width = innerWidth; c.height = innerHeight;
-    var cols = ['#a78bfa', '#22d3ee', '#f472b6', '#34d399', '#fbbf24'];
+    var cols = ['#ff2a3d', '#d9dde3', '#6b7280', '#ff2a3d'];
     var ps = [];
-    for (var i = 0; i < 140; i++) {
+    for (var i = 0; i < 70; i++) {
       ps.push({ x: innerWidth / 2, y: innerHeight * 0.6, vx: (Math.random() - 0.5) * 16, vy: -Math.random() * 16 - 4,
         s: Math.random() * 7 + 3, c: cols[i % cols.length], r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.4 });
     }
@@ -129,7 +126,6 @@
     })(t0);
   }
 
-  // ---------- الأحداث ----------
   $('btn-login').addEventListener('click', function () { window.location.href = API + '/auth/login'; });
 
   $('btn-logout').addEventListener('click', function () {
@@ -159,49 +155,44 @@
     }).catch(function () { btn.classList.remove('busy'); toast('تعذر الاتصال بالخادم.'); });
   });
 
-  // ---------- خلفية الجسيمات ----------
-  function particles() {
+  function rain() {
     if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    var c = $('bg'), ctx = c.getContext('2d'), W, H, mx = 0.5, my = 0.5, pts = [];
+    var c = $('bg'), ctx = c.getContext('2d'), W, H, cols, drops, FS = 16;
+    var chars = '01<>/{}#$%&*+=';
     function size() {
       W = c.width = innerWidth; H = c.height = innerHeight;
-      var n = Math.min(90, Math.floor(W * H / 16000));
-      pts = [];
-      for (var i = 0; i < n; i++) pts.push({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - 0.5) * 0.35, vy: (Math.random() - 0.5) * 0.35, r: Math.random() * 1.6 + 0.4 });
+      cols = Math.min(36, Math.floor(W / (FS * 1.6)));
+      drops = [];
+      for (var i = 0; i < cols; i++) drops.push(Math.random() * -40);
+      ctx.font = FS + 'px monospace';
     }
     size(); addEventListener('resize', size);
-    addEventListener('pointermove', function (e) { mx = e.clientX / W; my = e.clientY / H; });
-    (function loop() {
-      ctx.clearRect(0, 0, W, H);
-      var ox = (mx - 0.5) * 24, oy = (my - 0.5) * 24;
-      for (var i = 0; i < pts.length; i++) {
-        var p = pts[i];
-        p.x += p.vx; p.y += p.vy;
-        if (p.x < 0 || p.x > W) p.vx *= -1;
-        if (p.y < 0 || p.y > H) p.vy *= -1;
-        ctx.beginPath(); ctx.arc(p.x + ox * p.r, p.y + oy * p.r, p.r, 0, 6.283);
-        ctx.fillStyle = 'rgba(200,190,255,0.75)'; ctx.fill();
-        for (var j = i + 1; j < pts.length; j++) {
-          var q = pts[j], dx = p.x - q.x, dy = p.y - q.y, d = dx * dx + dy * dy;
-          if (d < 12000) {
-            ctx.strokeStyle = 'rgba(167,139,250,' + (0.16 * (1 - d / 12000)) + ')';
-            ctx.beginPath(); ctx.moveTo(p.x + ox * p.r, p.y + oy * p.r); ctx.lineTo(q.x + ox * q.r, q.y + oy * q.r); ctx.stroke();
-          }
-        }
-      }
+    var last = 0;
+    (function loop(now) {
       requestAnimationFrame(loop);
-    })();
+      if (now - last < 83) return;
+      last = now;
+      ctx.fillStyle = 'rgba(7,8,11,0.16)';
+      ctx.fillRect(0, 0, W, H);
+      var gap = W / cols;
+      for (var i = 0; i < cols; i++) {
+        var ch = chars.charAt((Math.random() * chars.length) | 0);
+        ctx.fillStyle = Math.random() < 0.04 ? '#ff2a3d' : 'rgba(150,160,180,0.55)';
+        ctx.fillText(ch, i * gap + 4, drops[i] * FS);
+        if (drops[i] * FS > H && Math.random() > 0.975) drops[i] = 0;
+        drops[i] += 1;
+      }
+    })(0);
   }
 
-  // ---------- الإقلاع ----------
   function init() {
-    $('brand').textContent = CFG.BRAND || '';
+    $('brand').textContent = 'Group.#1940';
     $('title').textContent = CFG.TITLE || 'مركز التحميل';
+    $('title').setAttribute('data-t', $('title').textContent);
     $('subtitle').textContent = CFG.SUBTITLE || '';
-    document.title = CFG.TITLE || document.title;
-    particles();
+    document.title = 'Group.#1940';
+    rain();
 
-    // استقبال التوكن من الـfragment ثم إخفاؤه من الرابط فورا
     var h = location.hash.replace(/^#/, '');
     if (h) {
       var params = new URLSearchParams(h);
