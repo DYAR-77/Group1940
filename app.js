@@ -22,6 +22,7 @@
   function show(name) {
     Object.keys(views).forEach(function (k) { views[k].classList.toggle('hidden', k !== name); });
     $('btn-logout').classList.toggle('hidden', name !== 'app');
+    document.body.classList.toggle('is-app', name === 'app');
   }
 
   var toastTimer = null;
@@ -33,13 +34,27 @@
     toastTimer = setTimeout(function () { t.classList.add('hidden'); }, 4500);
   }
 
+  var G = window.GATE = { API: API, invites: 0, defaultRequired: 0, maxRequired: 0, wantFiles: false };
+  G.loadFiles = function () { G.wantFiles = true; }; // يستبدلها files.js عند تحميله
+  var RING_C = 326.73;
+  G.updateRing = function () {
+    var need = G.maxRequired > 0 ? G.maxRequired : G.defaultRequired;
+    var ratio = need > 0 ? Math.min(1, G.invites / need) : 1;
+    var fg = $('ring-fg');
+    fg.style.strokeDasharray = String(RING_C);
+    requestAnimationFrame(function () { fg.style.strokeDashoffset = String(RING_C * (1 - ratio)); });
+  };
+
   function getToken() { try { return sessionStorage.getItem('gate_token'); } catch (e) { return null; } }
   function setToken(v) { try { v ? sessionStorage.setItem('gate_token', v) : sessionStorage.removeItem('gate_token'); } catch (e) {} }
 
-  function api(path, method) {
+  function api(path, method, body) {
+    var headers = { Authorization: 'Bearer ' + getToken() };
+    if (body !== undefined) headers['Content-Type'] = 'application/json';
     return fetch(API + path, {
       method: method || 'GET',
-      headers: { Authorization: 'Bearer ' + getToken() },
+      headers: headers,
+      body: body !== undefined ? JSON.stringify(body) : undefined,
       cache: 'no-store',
       referrerPolicy: 'no-referrer',
       credentials: 'omit'
@@ -49,7 +64,6 @@
   }
 
   // ---------- عرض البيانات ----------
-  var RING_C = 326.73;
   function countUp(el, to) {
     var from = Number(el.textContent) || 0;
     if (from === to) { el.textContent = String(to); return; }
@@ -62,34 +76,20 @@
     requestAnimationFrame(tick);
   }
 
-  function setMsg(text, kind) {
-    var m = $('msg');
-    if (!text) { m.classList.add('hidden'); return; }
-    m.textContent = text;
-    m.className = 'msg ' + kind;
-    if (kind === 'bad') { m.classList.add('shake'); setTimeout(function () { m.classList.remove('shake'); }, 500); }
-  }
-
   function render(d) {
     var url = d.user && d.user.avatarUrl;
     $('avatar').src = (typeof url === 'string' && url.indexOf('https://cdn.discordapp.com/') === 0) ? url : '';
     $('uname').textContent = d.user.username;
-    $('req').textContent = String(d.required);
     countUp($('count'), d.stats.total);
     $('s-real').textContent = String(d.stats.real);
     $('s-joined').textContent = String(d.stats.joined);
     $('s-left').textContent = String(d.stats.left);
     $('s-fake').textContent = String(d.stats.fake);
 
-    var ratio = d.required > 0 ? Math.min(1, d.stats.total / d.required) : 1;
-    var fg = $('ring-fg');
-    fg.style.strokeDasharray = String(RING_C);
-    requestAnimationFrame(function () { fg.style.strokeDashoffset = String(RING_C * (1 - ratio)); });
-
-    var dl = $('btn-download');
-    dl.disabled = !d.eligible;
-    $('dl-label').textContent = d.eligible ? (CFG.DOWNLOAD_LABEL || 'تحميل الملف') : 'غير متاح';
-    setMsg(d.eligible ? '' : d.message, 'bad');
+    // الحلقة: نسبة الدعوات إلى أعلى شرط بين الملفات الظاهرة (يحدّثها files.js)، وإلا شرط البوت العام
+    G.invites = d.stats.total;
+    G.defaultRequired = d.required;
+    G.updateRing();
 
     var join = $('join-link');
     var inv = String(CFG.SERVER_INVITE || '');
@@ -104,6 +104,7 @@
       if (r.status !== 200) { toast('تعذر الاتصال بالخادم، حاول لاحقا.'); show(getToken() ? 'app' : 'login'); return; }
       render(r.body);
       show('app');
+      G.loadFiles();
       if (window.playIntro) window.playIntro(r.body.user && r.body.user.username);
     }).catch(function () { toast('تعذر الاتصال بالخادم، حاول لاحقا.'); show('login'); });
   }
@@ -130,6 +131,8 @@
     })(t0);
   }
 
+  G.api = api; G.toast = toast; G.getToken = getToken; G.setToken = setToken; G.show = show; G.confetti = confetti; G.loadMe = loadMe;
+
   // ---------- الأحداث ----------
   $('btn-login').addEventListener('click', function () { window.location.href = API + '/auth/login'; });
 
@@ -141,24 +144,6 @@
   });
 
   $('btn-refresh').addEventListener('click', function () { loadMe(true).then(function () { toast('تم تحديث الحالة.'); }); });
-
-  $('btn-download').addEventListener('click', function () {
-    var btn = $('btn-download');
-    btn.classList.add('busy');
-    api('/api/download', 'POST').then(function (r) {
-      btn.classList.remove('busy');
-      if (r.status === 200 && typeof r.body.url === 'string' && r.body.url.indexOf(API + '/dl/') === 0) {
-        setMsg(r.body.message || 'بدأ التنزيل.', 'ok');
-        confetti();
-        window.location.href = r.body.url;
-        return;
-      }
-      if (r.status === 401) { setToken(null); show('login'); return; }
-      if (r.status === 429) { toast('طلبات كثيرة، انتظر قليلا.'); return; }
-      setMsg(r.body.message || 'تعذر التنزيل الآن.', 'bad');
-      loadMe(true);
-    }).catch(function () { btn.classList.remove('busy'); toast('تعذر الاتصال بالخادم.'); });
-  });
 
   // ---------- مطر أكواد خفيف (12 إطار/ثانية، يتوقف عند إخفاء الصفحة) ----------
   function rain() {

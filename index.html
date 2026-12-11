@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' https://cdn.discordapp.com data:; connect-src https:; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' https://cdn.discordapp.com https://group1940.freesrv.com blob: data:; connect-src https:; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#07080b">
@@ -55,41 +55,51 @@
           <div class="note">لا نطلب كلمة مرورك أبدا.</div>
         </section>
 
-        <section id="view-app" class="pane hidden">
-          <div class="profile">
-            <img id="avatar" alt="" width="56" height="56" referrerpolicy="no-referrer">
-            <div>
-              <div id="uname" class="uname"></div>
-              <div class="muted">متصل عبر ديسكورد</div>
+        <section id="view-app" class="pane app hidden">
+          <aside class="side">
+            <div class="profile">
+              <img id="avatar" alt="" width="56" height="56" referrerpolicy="no-referrer">
+              <div>
+                <div id="uname" class="uname"></div>
+                <div class="muted">متصل عبر ديسكورد</div>
+              </div>
             </div>
-          </div>
 
-          <div class="sec">تقدمك</div>
-          <div class="ring-wrap">
-            <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
-              <circle class="ring-bg" cx="60" cy="60" r="52"/>
-              <circle id="ring-fg" class="ring-fg" cx="60" cy="60" r="52"/>
-            </svg>
-            <div class="ring-text">
-              <div id="count" class="count">0</div>
-              <div class="muted">من <span id="req">0</span> دعوة</div>
+            <div class="sec">دعواتك</div>
+            <div class="ring-wrap">
+              <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
+                <circle class="ring-bg" cx="60" cy="60" r="52"/>
+                <circle id="ring-fg" class="ring-fg" cx="60" cy="60" r="52"/>
+              </svg>
+              <div class="ring-text">
+                <div id="count" class="count">0</div>
+                <div class="muted">دعوة حقيقية</div>
+              </div>
             </div>
-          </div>
 
-          <div class="sec">الإحصائيات</div>
-          <ul class="list">
-            <li><span>الدعوات الحقيقية</span><b id="s-real">0</b></li>
-            <li><span>دخلوا عبرك</span><b id="s-joined">0</b></li>
-            <li><span>غادروا السيرفر</span><b id="s-left">0</b></li>
-            <li><span>حسابات وهمية</span><b id="s-fake">0</b></li>
-          </ul>
+            <div id="next-goal" class="muted goal"></div>
 
-          <div id="msg" class="msg hidden" role="status"></div>
-          <a id="join-link" class="ghost block hidden" rel="noopener noreferrer" target="_blank">الانضمام إلى السيرفر</a>
+            <ul class="list">
+              <li><span>الدعوات الحقيقية</span><b id="s-real">0</b></li>
+              <li><span>دخلوا عبرك</span><b id="s-joined">0</b></li>
+              <li><span>غادروا السيرفر</span><b id="s-left">0</b></li>
+              <li><span>حسابات وهمية</span><b id="s-fake">0</b></li>
+            </ul>
 
-          <div class="btns">
-            <button id="btn-download" class="cta" type="button" disabled><span id="dl-label">تحميل الملف</span></button>
+            <a id="join-link" class="ghost block hidden" rel="noopener noreferrer" target="_blank">الانضمام إلى السيرفر</a>
             <button id="btn-refresh" class="ghost" type="button">تحديث الحالة</button>
+
+            <div id="admin-box" class="admin-box hidden">
+              <div class="sec owner">لوحة المالك</div>
+              <button id="btn-add-file" class="cta small-cta" type="button"><span>＋ إضافة ملف</span></button>
+              <button id="btn-owners" class="ghost hidden" type="button">إدارة الملّاك</button>
+            </div>
+          </aside>
+
+          <div class="main">
+            <div class="sec">الملفات</div>
+            <div id="files" class="files"></div>
+            <div id="files-empty" class="empty hidden">لا توجد ملفات متاحة حاليا.</div>
           </div>
         </section>
 
@@ -117,9 +127,11 @@
     <div class="i-flash"></div>
   </div>
 
+  <div id="modal" class="modal hidden" role="dialog" aria-modal="true"></div>
   <div id="toast" class="toast hidden" role="alert"></div>
   <script src="config.js"></script>
   <script src="app.js"></script>
   <script src="fx.js"></script>
+  <script src="files.js"></script>
 </body>
 </html>
