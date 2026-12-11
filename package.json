@@ -1,0 +1,16 @@
+{
+  "name": "invite-gate-bot",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Discord ticket bot with invite-gated multi-file downloads, owner upload panel and protected download API",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "engines": {
+    "node": ">=18.17"
+  },
+  "dependencies": {
+    "discord.js": "^14.16.3"
+  }
+}
