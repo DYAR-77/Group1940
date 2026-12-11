@@ -84,7 +84,19 @@
   function loadFiles() {
     return G.api('/api/files').then(function (r) {
       if (r.status === 401) { G.setToken(null); G.show('login'); return; }
-      if (r.status !== 200) { G.toast((r.body && r.body.message) || 'تعذر تحميل الملفات.'); return; }
+      if (r.status !== 200) {
+        // 404 = البوت على السيرفر ما زال بالنسخة القديمة (بدون نظام الملفات)
+        var old = r.status === 404;
+        $('files').textContent = '';
+        $('admin-box').classList.add('hidden');
+        var em = $('files-empty');
+        em.textContent = old
+          ? 'نظام الملفات غير مفعّل على السيرفر بعد: ارفع نسخة البوت الجديدة (invite-gate-bot) وأعد تشغيله، ثم حدّث الصفحة. زر «لوحة المالك» يظهر تلقائيا لايديات OWNER_IDS في ملف .env.'
+          : ((r.body && r.body.message) || 'تعذر تحميل الملفات.');
+        em.classList.remove('hidden');
+        if (!old) G.toast(em.textContent);
+        return;
+      }
       state.me = r.body.me; state.files = r.body.files || [];
       if (r.body.invitesError) G.toast('تعذر التحقق من عدد دعواتك الآن.');
       renderAll();
@@ -98,6 +110,7 @@
     var box = $('files');
     box.textContent = '';
     state.files.forEach(function (f) { box.appendChild(card(f, admin)); });
+    $('files-empty').textContent = 'لا توجد ملفات متاحة حاليا.';
     $('files-empty').classList.toggle('hidden', state.files.length > 0);
     // هدف الحلقة: أقرب شرط دعوات لم يتحقق بعد
     var inv = state.me ? state.me.invites : G.invites;
@@ -122,11 +135,13 @@
 
     var dlLabel = 'تحميل الملف', disabled = false;
     if (f.state === 'need_invites') { dlLabel = 'ينقصك ' + f.missing + ' دعوة'; disabled = true; }
+    else if (f.state === 'blocked') { dlLabel = 'غير متاح الآن'; disabled = true; }
     else if (f.state === 'limit_reached') { dlLabel = f.limitTotal === 1 ? 'تم تحميله' : 'انتهت مرات التنزيل'; disabled = true; }
 
     var dl = h('button', { class: 'cta', type: 'button', disabled: disabled, onclick: function () { download(f, dl); } }, h('span', { text: dlLabel }));
     var left = null;
     if (f.limitTotal !== null && !f.bypass) left = h('div', { class: 'muted small-note', text: 'المتبقي لك: ' + f.remaining + ' من ' + f.limitTotal });
+    if (f.state === 'blocked' && f.blockMessage) left = h('div', { class: 'muted small-note', text: f.blockMessage });
     if (f.bypass) left = h('div', { class: 'muted small-note', text: 'أنت مالك: الشروط لا تنطبق عليك' + (f.totalDownloads != null ? ' · إجمالي التنزيلات: ' + f.totalDownloads : '') });
 
     var el = h('article', { class: 'card' + (disabled ? ' locked' : '') },
