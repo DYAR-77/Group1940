@@ -1,0 +1,52 @@
+name: apply-zip
+on:
+  push:
+    paths:
+      - '*.zip'
+permissions:
+  contents: write
+  pages: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: unzip newest zip and commit
+        run: |
+          BEFORE="${{ github.event.before }}"
+          if [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
+            LIST=$(git ls-files '*.zip' | grep -v / || true)
+          else
+            LIST=$(git diff --name-only --diff-filter=AM "$BEFORE" "$GITHUB_SHA" -- '*.zip' 2>/dev/null | grep -v / || true)
+          fi
+          if [ -z "$LIST" ]; then echo "no zip"; exit 0; fi
+
+          NEWEST=""; BEST=0
+          while IFS= read -r f; do
+            t=$(git log -1 --format=%ct -- "$f")
+            if [ "$t" -ge "$BEST" ]; then BEST=$t; NEWEST=$f; fi
+          done <<< "$LIST"
+          echo "using: $NEWEST"
+
+          rm -rf /tmp/x; mkdir /tmp/x
+          unzip -q -o "$NEWEST" -d /tmp/x -x "__MACOSX/*"
+          rm -rf /tmp/x/.github
+          SRC=/tmp/x
+          if [ "$(ls -A /tmp/x | wc -l)" = "1" ] && [ -d "/tmp/x/$(ls -A /tmp/x)" ]; then
+            SRC="/tmp/x/$(ls -A /tmp/x)"
+          fi
+          rm -rf "$SRC/.github"
+          cp -a "$SRC"/. .
+
+          echo "$LIST" | while IFS= read -r f; do rm -f -- "$f"; done
+          git config user.name "zip-bot"
+          git config user.email "zip-bot@users.noreply.github.com"
+          git add -A
+          git commit -m "apply zip: $NEWEST" || exit 0
+          git push
+      - name: rebuild pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST repos/${{ github.repository }}/pages/builds || true
